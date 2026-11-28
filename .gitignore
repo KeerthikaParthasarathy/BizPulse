@@ -1,0 +1,34 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+**/.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Django
+*.sqlite3
+media/
+
+# Next.js
+node_modules/
+.next/
+out/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python cache and environment
+*.pyc
+
+# Postman local settings
+.postman/
+postman/globals/
