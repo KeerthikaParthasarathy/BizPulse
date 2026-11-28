@@ -1,252 +1,171 @@
-# BizPulse
+# BizPulse – Business Intelligence & Sales Analytics Platform
 
-### AI-Powered Business Intelligence & Revenue Prediction Platform
+BizPulse is a business intelligence MVP for exploring sales performance. It combines a Django REST API with a Next.js dashboard to present revenue, profit, order, and monthly sales metrics for a selected date range.
 
-**Turn Business Data Into Better Decisions.**
+## Week 1 MVP status
 
-BizPulse is a business intelligence platform designed to help small and medium-sized businesses understand their sales performance, monitor revenue, calculate profits, and make data-driven decisions.
+The current MVP includes:
 
-The platform uses business transaction data to generate meaningful analytics and insights through REST APIs.
+- JWT login and authenticated API requests.
+- A working Next.js dashboard with KPI cards and Recharts visualizations.
+- Sales analytics for revenue, cost, gross profit, profit margin, order count, and average order value.
+- Monthly revenue and profit analytics.
+- Preset date filters for the last 7, 30, and 90 days, all time, and a custom date range.
+- Django REST endpoints for registration, business creation, product creation, and sales analytics.
+- A synthetic demo dataset for development.
 
-## Project Objectives
+The dashboard currently uses business ID `1`. Other sidebar sections are placeholders, and customer/order management screens and revenue prediction are planned rather than implemented.
 
-- Track business sales and transactions.
-- Monitor revenue, costs, and gross profit.
-- Calculate profit margins and average order value.
-- Analyse sales within custom date ranges.
-- Generate business insights from transaction data.
+## Technology stack
 
-## Current Development Status
+**Backend:** Python, Django, Django REST Framework, Simple JWT<br>
+**Database:** PostgreSQL<br>
+**Frontend:** Next.js, React, TypeScript, Tailwind CSS, Recharts<br>
+**Dataset generation:** Faker, NumPy, Pandas
 
-**Phase 1 – Backend MVP: Completed**
+## Implemented features
 
-- Django REST API
-- PostgreSQL database
-- JWT authentication
-- Business and product management
-- Transaction dataset generation
-- Sales analytics and date filtering
-- API testing using Postman
+- User registration with password validation and JWT authentication.
+- Business creation with an owner membership.
+- Product creation for business owners and admins.
+- Sales analytics for delivered orders with inclusive date filtering.
+- Monthly sales aggregation for delivered orders.
+- Dashboard charts, KPIs, and summary insights.
+- Synthetic business data generation for local analytics development.
 
-## Technology Stack
+## Planned features
 
-### Backend
-- Python
-- Django
-- Django REST Framework
-- Django Simple JWT
+- Working navigation and dedicated Sales Analytics, Products, Customers, Orders, and Settings pages.
+- Customer and order management APIs and user interfaces.
+- Business selection instead of the dashboard's current fixed business ID.
+- Expanded product management, including listing and editing products.
+- Revenue prediction and forecasting.
 
-### Database
-- PostgreSQL
+## API endpoints
 
-### Data Processing
-- Pandas
-- NumPy
-- Faker (synthetic dataset generation)
-
-### API Testing
-- Postman
-
-### Development Tools
-- Visual Studio Code
-- Git and GitHub
-
-
-## Core Features
-
-### 1. User Authentication
-- User registration
-- Secure password hashing
-- JWT-based authentication
-
-### 2. Business Management
-- Create business profiles
-- Assign business ownership
-- Manage business membership and roles
-
-### 3. Product Management
-- Add products to a business
-- Store selling prices and cost prices
-- Calculate profit per unit
-- Track product stock quantities
-
-### 4. Transaction Management
-- Manage customer records
-- Generate customer orders
-- Maintain order items and quantities
-- Track order and payment statuses
-
-### 5. Sales Analytics
-- Calculate total revenue
-- Calculate total cost
-- Calculate gross profit
-- Calculate profit margin
-- Calculate average order value
-- Filter analytics using custom date ranges
-
-## API Endpoints
-
-Base URL:
-
-`http://127.0.0.1:8000/`
-
-### Authentication
+Backend base URL: `http://127.0.0.1:8000/`<br>
+Protected endpoints require `Authorization: Bearer <access_token>`.
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/businesses/register/` | Register a new user |
-| POST | `/api/auth/token/` | Generate JWT tokens |
-| POST | `/api/auth/token/refresh/` | Refresh access token |
+| `POST` | `/api/businesses/register/` | Register a user |
+| `POST` | `/api/auth/token/` | Obtain JWT access and refresh tokens |
+| `POST` | `/api/auth/token/refresh/` | Refresh an access token |
+| `POST` | `/api/businesses/create/` | Create a business and owner membership |
+| `POST` | `/api/businesses/{business_id}/products/create/` | Create a product (owner/admin) |
+| `GET` | `/api/businesses/{business_id}/analytics/sales/` | Retrieve sales KPIs |
+| `GET` | `/api/businesses/{business_id}/analytics/monthly-sales/` | Retrieve monthly revenue and profit |
 
-### Business Management
+Both analytics endpoints accept optional `start_date` and `end_date` query parameters in `YYYY-MM-DD` format. For example:
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/businesses/create/` | Create a business |
+```text
+/api/businesses/1/analytics/sales/?start_date=2026-10-29&end_date=2026-11-28
+```
 
-### Product Management
+Analytics endpoints return data for delivered orders and require active membership in the requested business.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/businesses/{business_id}/products/create/` | Add a product to a business |
+## Data model
 
-### Sales Analytics
+The Django `businesses` app defines `Business`, `BusinessMembership`, `Product`, `Customer`, `Order`, and `OrderItem` models. Memberships connect users to businesses and assign roles. Products, customers, and orders belong to a business; orders contain order items with quantity and unit price/cost snapshots.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/api/businesses/{business_id}/analytics/sales/` | Retrieve sales analytics |
+## Demo dataset
 
-Optional query parameters:
+The documented demo dataset contains synthetic records generated with Faker:
 
-- `start_date` – Filter analytics from a specific date.
-- `end_date` – Filter analytics up to a specific date.
-
-Example:
-
-`/api/businesses/1/analytics/sales/?start_date=2026-10-29&end_date=2026-11-28`
-
-## Database Structure
-
-BizPulse uses PostgreSQL to store business and transaction data.
-
-### Main Database Models
-
-| Model | Purpose |
-|---|---|
-| Business | Stores business information |
-| BusinessMembership | Connects users with businesses and roles |
-| Product | Stores product details, prices and stock |
-| Customer | Stores customer information |
-| Order | Stores customer orders and their statuses |
-| OrderItem | Stores products, quantities, costs and selling prices for each order |
-
-### Generated Demo Dataset
-
-The current demo database contains:
-
-| Data | Records |
+| Record type | Count |
 |---|---:|
 | Products | 30 |
 | Customers | 500 |
 | Orders | 5,000 |
-| Order Items | 10,004 |
+| Order items | 10,004 |
 
-The dataset uses synthetic data generated with Faker for development and analytics testing.
+These figures describe the demo dataset snapshot; generated item totals can vary when the dataset is regenerated.
 
-## Installation and Setup
+## Getting started
 
-Follow these steps to run the BizPulse backend locally.
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/KeerthikaParthasarathy/BizPulse.git
 cd BizPulse
 ```
 
-### 2. Create a Virtual Environment
+### 2. Configure and start the backend
 
-```bash
+Create and activate a virtual environment from the `backend` directory.
+
+**Windows PowerShell:**
+
+```powershell
 cd backend
 python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
-### 3. Activate the Virtual Environment
+**Windows Command Prompt:**
 
-Windows:
-
-```bash
-venv\Scripts\activate
+```bat
+cd backend
+python -m venv venv
+venv\Scripts\activate.bat
 ```
 
-### 4. Install Dependencies
+Install backend dependencies and create a local environment file from the example:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Configure Environment Variables
-
-Create a `.env` file inside the backend folder.
-
-Add your own PostgreSQL database settings:
-
-```env
-SECRET_KEY=your_django_secret_key
-DEBUG=True
-DB_NAME=bizpulse_db
-DB_USER=postgres
-DB_PASSWORD=your_database_password
-DB_HOST=localhost
-DB_PORT=5432
+```powershell
+# PowerShell, from the backend directory
+Copy-Item .env.example .env
 ```
 
-**Important:** Never upload your actual `.env` file or database password to GitHub.
+Edit `backend/.env` with your local PostgreSQL credentials and a private Django secret key. The example contains placeholders only. Do not commit `.env` or share its secret values.
 
-### 6. Apply Database Migrations
+Apply migrations and start Django:
 
 ```bash
 python manage.py migrate
-```
-
-### 7. Start the Development Server
-
-```bash
 python manage.py runserver
 ```
 
-The backend will be available at:
+The API is available at `http://127.0.0.1:8000/`.
 
-`http://127.0.0.1:8000/`
+### 3. Start the frontend
 
-## Project Structure
+In a separate terminal, install dependencies and start the Next.js development server:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. The frontend currently calls the backend at `http://127.0.0.1:8000`; run both applications locally at those addresses for the default setup.
+
+## Project structure
 
 ```text
 BizPulse/
-│
 ├── backend/
-│   ├── apps/
-│   │   └── businesses/
-│   │       ├── migrations/
-│   │       ├── services/
-│   │       │   └── analytics.py
-│   │       ├── models.py
-│   │       ├── serializers.py
-│   │       ├── views.py
-│   │       └── urls.py
-│   │
+│   ├── apps/businesses/
+│   │   ├── migrations/
+│   │   ├── services/analytics.py
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── urls.py
+│   │   └── views.py
 │   ├── config/
-│   ├── core/
-│   ├── .env
+│   ├── .env.example
 │   ├── manage.py
 │   └── requirements.txt
-│
 ├── datasets/
-│   ├── generators/
-│   │   └── generate_dataset.py
-│   └── sample_data/
-│
-├── docs/
+│   └── generators/generate_dataset.py
 ├── frontend/
+│   ├── app/
+│   │   ├── api.ts
+│   │   └── page.tsx
+│   └── package.json
 └── README.md
 ```
